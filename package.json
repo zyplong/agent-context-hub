@@ -9,6 +9,10 @@
     "start": "node dist/index.js",
     "http:dev": "node --env-file=.env --import tsx src/http/index.ts",
     "http:start": "node --env-file=.env dist/http/index.js",
+    "setup:check": "node --import tsx scripts/setup-check.ts",
+    "setup:interactive": "node --import tsx scripts/setup-interactive.ts",
+    "device:add": "node --import tsx scripts/device-add.ts",
+    "setup:print-client": "node --import tsx scripts/print-client-config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit"

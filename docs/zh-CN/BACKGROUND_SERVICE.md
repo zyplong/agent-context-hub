@@ -46,13 +46,15 @@ tail -n 100 /tmp/agent-context-hub.log
 
 ## macOS：使用 LaunchAgent 自动启动
 
-1. 找到 npm 路径：
+1. 先构建一次，并让仓库自带的启动脚本可执行。它会在启动时解析 Node 的绝对路径，并检查项目目录、`.env`、构建产物和可选私钥文件。
 
 ```bash
-command -v npm
+cd /path/to/agent-context-hub
+npm run build
+chmod +x scripts/start-http-service.sh
 ```
 
-2. 创建 `~/Library/LaunchAgents/com.agent-context-hub.plist`，并替换 `NPM_PATH` 和 `PROJECT_PATH`：
+2. 创建 `~/Library/LaunchAgents/com.agent-context-hub.plist`，并替换 `PROJECT_PATH`：
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -64,7 +66,7 @@ command -v npm
   <key>WorkingDirectory</key><string>PROJECT_PATH</string>
   <key>ProgramArguments</key>
   <array>
-    <string>NPM_PATH</string><string>run</string><string>http:start</string>
+    <string>PROJECT_PATH/scripts/start-http-service.sh</string>
   </array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
@@ -89,6 +91,22 @@ launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.agent-context-hub.plis
 ```
 
 修改 plist 后，先 `bootout` 再重新 `bootstrap`。`.env` 放在项目目录中，并设置为仅所有者可读：`chmod 600 .env`。
+
+查看服务日志：
+
+```bash
+tail -n 100 /tmp/agent-context-hub.out.log
+tail -n 100 /tmp/agent-context-hub.err.log
+```
+
+如果 LaunchAgent 找不到 Node，可在 plist 中加入以下非敏感环境变量；绝对路径应来自真实的 `command -v node` 输出：
+
+```xml
+<key>EnvironmentVariables</key>
+<dict>
+  <key>PERSONAL_CONTEXT_NODE_BIN</key><string>/absolute/path/to/node</string>
+</dict>
+```
 
 ## 状态检查清单
 

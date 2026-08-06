@@ -46,13 +46,15 @@ This is not a reboot-safe service manager.
 
 ## macOS automatic startup with LaunchAgent
 
-1. Find your npm path:
+1. Build once and make the supplied start script executable. It resolves an absolute Node path at startup and checks the project, `.env`, built server, and optional private-key file before starting.
 
 ```bash
-command -v npm
+cd /path/to/agent-context-hub
+npm run build
+chmod +x scripts/start-http-service.sh
 ```
 
-2. Create `~/Library/LaunchAgents/com.agent-context-hub.plist` and replace `NPM_PATH` and `PROJECT_PATH`:
+2. Create `~/Library/LaunchAgents/com.agent-context-hub.plist` and replace `PROJECT_PATH`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -64,7 +66,7 @@ command -v npm
   <key>WorkingDirectory</key><string>PROJECT_PATH</string>
   <key>ProgramArguments</key>
   <array>
-    <string>NPM_PATH</string><string>run</string><string>http:start</string>
+    <string>PROJECT_PATH/scripts/start-http-service.sh</string>
   </array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
@@ -89,6 +91,22 @@ launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.agent-context-hub.plis
 ```
 
 After edits, run `bootout` then `bootstrap` again. Keep `.env` beside the project and set its permission to owner-only (`chmod 600 .env`).
+
+View service logs:
+
+```bash
+tail -n 100 /tmp/agent-context-hub.out.log
+tail -n 100 /tmp/agent-context-hub.err.log
+```
+
+If Node is installed in a location that LaunchAgent cannot find, add this non-secret environment variable inside the plist, using the real absolute Node path returned by `command -v node`:
+
+```xml
+<key>EnvironmentVariables</key>
+<dict>
+  <key>PERSONAL_CONTEXT_NODE_BIN</key><string>/absolute/path/to/node</string>
+</dict>
+```
 
 ## Status checklist
 

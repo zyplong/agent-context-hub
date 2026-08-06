@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-这是配合 [Agent Context Hub](https://github.com/zyplong/agent-context-hub) 使用的、可安全复制的**私有上下文库模板**。
+这是配合 Agent Context Hub 使用的、可安全复制的**私有上下文库模板**。
 
 请把本目录复制到一个新的私有仓库，再替换其中的占位符；不要把复制后的私人 Vault 公开。
 
