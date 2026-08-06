@@ -80,6 +80,7 @@ routes:
 - [Tailscale 教程](docs/zh-CN/TAILSCALE.md)
 - [后台与开机启动](docs/zh-CN/BACKGROUND_SERVICE.md)
 - [故障排查](docs/zh-CN/TROUBLESHOOTING.md)
+- [真实多设备验收](docs/zh-CN/REAL_MULTI_DEVICE_VALIDATION.md)
 - [安全模型](SECURITY.md)
 
 服务使用 GitHub App 读取私有工作区。只有开启 `context_closeout` 写回时，GitHub App 才需要 `Contents: Read and write`。
