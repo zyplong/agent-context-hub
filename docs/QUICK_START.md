@@ -4,7 +4,7 @@
 
 Agent Context Hub is shared-context infrastructure, not a personal workbench. Follow this order for a first installation:
 
-1. Create a private Workspace from `personal-agent-workspace-template`.
+1. Copy `templates/agent-context-workspace` into a new private Workspace repository.
 2. Run its onboarding flow and validate it.
 3. Deploy Agent Context Hub against that private repository.
 4. Join every device to the same private network, such as Tailscale.
@@ -18,7 +18,7 @@ cd agent-context-hub
 npm install
 npm test
 
-export PERSONAL_CONTEXT_WORKSPACE="$PWD/examples/personal-context-workspace"
+export PERSONAL_CONTEXT_WORKSPACE="$PWD/templates/agent-context-workspace"
 npm run dev
 ```
 

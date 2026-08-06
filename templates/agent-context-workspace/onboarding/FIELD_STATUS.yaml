@@ -1,0 +1,11 @@
+schema_version: 1
+fields:
+  user_name:
+    status: pending_confirmation
+    source: none
+  timezone:
+    status: pending_confirmation
+    source: none
+  response_preferences:
+    status: pending_confirmation
+    source: none

@@ -32,7 +32,7 @@ cd agent-context-hub
 npm install
 npm test
 
-export PERSONAL_CONTEXT_WORKSPACE="$PWD/examples/personal-context-workspace"
+export PERSONAL_CONTEXT_WORKSPACE="$PWD/templates/agent-context-workspace"
 npm run dev
 ```
 
@@ -42,7 +42,7 @@ npm run dev
 
 ## 创建私有上下文工作区
 
-把 [`examples/personal-context-workspace`](examples/personal-context-workspace) 复制到一个新的**私有** GitHub 仓库，再用自己的内容替换示例 profile、rules、projects 与 route map。
+把 [`templates/agent-context-workspace`](templates/agent-context-workspace) 作为模板复制到一个新的**私有** GitHub 仓库，再用自己的内容替换示例 profile、rules、projects 与 route map。
 
 不要公开这个工作区。不要放入 Token、私钥、密码、私人文档或完整聊天记录。
 

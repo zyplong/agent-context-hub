@@ -4,7 +4,7 @@
 
 Agent Context Hub 是共享上下文基础设施，不是个人工作台。首次使用按以下顺序进行：
 
-1. 从 `personal-agent-workspace-template` 创建私有 Workspace。
+1. 将 `templates/agent-context-workspace` 复制到新的私有 Workspace 仓库。
 2. 运行首次初始化流程并校验 Workspace。
 3. 让 Agent Context Hub 连接该私有仓库。
 4. 让每台设备加入同一个私有网络，例如 Tailscale。
@@ -18,7 +18,7 @@ cd agent-context-hub
 npm install
 npm test
 
-export PERSONAL_CONTEXT_WORKSPACE="$PWD/examples/personal-context-workspace"
+export PERSONAL_CONTEXT_WORKSPACE="$PWD/templates/agent-context-workspace"
 npm run dev
 ```
 

@@ -1,0 +1,27 @@
+common:
+  always_read:
+    - profile/RESPONSE_PREFERENCES.md
+    - rules/EVIDENCE_POLICY.md
+    - rules/STATE_UPDATE_POLICY.md
+
+routes:
+  sample_project_code:
+    project_id: sample-project
+    aliases:
+      - sample-project
+      - Sample Project
+      - 示例项目
+    task_aliases:
+      - code
+      - fix
+      - review
+      - 编码
+      - 修复
+    read:
+      - projects/sample-project/CURRENT_STATE.yaml
+      - projects/sample-project/NEXT_ACTIONS.md
+      - skills/context-closeout/SKILL.md
+    write:
+      - projects/sample-project/CURRENT_STATE.yaml
+      - projects/sample-project/NEXT_ACTIONS.md
+      - projects/sample-project/CANDIDATE_UPDATES.yaml
