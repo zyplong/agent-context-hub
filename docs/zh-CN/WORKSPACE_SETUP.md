@@ -1,0 +1,30 @@
+# Workspace 初始化
+
+[English](../WORKSPACE_SETUP.md) | [简体中文](WORKSPACE_SETUP.md)
+
+Workspace 是私有的**数据层 / 事实层**。Agent Context Hub 只负责读取和同步，不是第二个数据库，更不应该变成聊天记录存档。
+
+## 先初始化 Workspace，再部署 MCP
+
+1. 使用公开的 `personal-agent-workspace-template` 仓库。
+2. 由模板创建新的私有仓库。
+3. 让 Agent 按 `ONBOARDING_PROMPT.md` 执行。
+4. Agent 只能预填有来源的事实；缺失项分组提问；不确定内容放入 `onboarding/PENDING_REVIEW.yaml`。
+5. 用户自行复核草稿。
+6. 只有 `confirmed` 项可以写入 `profile/`、`projects/` 与 `rules/`。
+7. 运行 `python3 scripts/validate_workspace.py`。
+8. 提交到私有仓库后，再部署 Hub。
+
+## 三层信息
+
+- `profile/`：稳定背景、目标、回答偏好和设备说明。
+- `projects/`：当前阶段、验证、阻塞、决定与下一步。
+- 历史 / 证据：引用、Commit、测试和文档；仅在需要时查询。
+
+禁止保存密码、Device Token、Tailscale Auth Key、私钥、完整住址、证件或完整对话。
+
+## Context Map
+
+`context-map.yaml` 是权限边界。每条 route 声明最小读取范围和允许写入范围；closeout 只能修改当前 route 的 `write` 白名单。
+
+可直接复制的 Agent 指令见 [Agent 提示词](AGENT_PROMPTS.md)。

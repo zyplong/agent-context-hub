@@ -4,6 +4,8 @@
 
 Agent Context Hub is a reusable MCP server for shared, versioned context across AI agents and devices. It is not tied to OpenClaw: Codex, Claude Code, Hermes, Cursor, OpenClaw, and any client that supports Streamable HTTP MCP can connect to the same workspace.
 
+> **Not a personal workbench.** Agent Context Hub is not a dashboard, task manager, chat UI, or a new agent. It is shared-context infrastructure: the private Workspace is the data and facts layer; Agent Context Hub is the access, synchronization, permission, and revision layer.
+
 It keeps human-readable Markdown and YAML in a **private GitHub workspace repository** and exposes a small MCP interface. This public repository contains only server code, tests, documentation, and generic examples.
 
 ## What it solves
@@ -35,6 +37,8 @@ npm run dev
 ```
 
 The stdio server is ready to add to an MCP client. It does not print normal console output after startup.
+
+For a guided first setup, start with [Quick start](docs/QUICK_START.md) | [快速开始（中文）](docs/zh-CN/QUICK_START.md).
 
 ## Create your private workspace
 
@@ -70,6 +74,11 @@ For cross-device use, run the HTTP server on one trusted machine or server and c
 - [Deployment guide](docs/DEPLOYMENT.md) | [部署指南（中文）](docs/zh-CN/DEPLOYMENT.md)
 - [OpenClaw setup](docs/OPENCLAW.md) | [OpenClaw 配置（中文）](docs/zh-CN/OPENCLAW.md)
 - [Client compatibility](docs/CLIENTS.md) | [客户端兼容性（中文）](docs/zh-CN/CLIENTS.md)
+- [Workspace setup](docs/WORKSPACE_SETUP.md) | [Workspace 初始化（中文）](docs/zh-CN/WORKSPACE_SETUP.md)
+- [Agent prompts](docs/AGENT_PROMPTS.md) | [Agent 提示词（中文）](docs/zh-CN/AGENT_PROMPTS.md)
+- [Tailscale guide](docs/TAILSCALE.md) | [Tailscale 教程（中文）](docs/zh-CN/TAILSCALE.md)
+- [Background service](docs/BACKGROUND_SERVICE.md) | [后台与开机启动（中文）](docs/zh-CN/BACKGROUND_SERVICE.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md) | [故障排查（中文）](docs/zh-CN/TROUBLESHOOTING.md)
 - [Security model](SECURITY.md)
 
 The server reads GitHub through a GitHub App installed only on the private workspace repository. The app needs `Contents: Read and write` only if you enable `context_closeout`.

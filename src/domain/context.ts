@@ -82,6 +82,7 @@ export interface ContextCloseoutInput {
   status: ContextCloseoutStatus;
   evidence: string[];
   nextActions: string[];
+  proposedUpdates?: string[];
 }
 
 export interface ContextCloseoutResult {
