@@ -6,7 +6,7 @@
 
 不得提交真实 `.env`、Device Token、GitHub App 私钥、GitHub Installation ID、个人 Workspace 导出、网络主机名或个人档案。
 
-个人数据应位于单独的私有 `personal-agent-workspace` 仓库中。GitHub App 只安装到该私有仓库。
+个人数据应位于单独的私有 Context Vault（例如 `my-private-context-vault`）仓库中。GitHub App 只安装到该私有仓库。
 
 ## Token
 

@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-This is a safe, generic starter for a **private context vault** used with [Agent Context Hub](https://github.com/zyplong/agent-context-hub).
+This is a safe, generic starter for a **private context vault** used with Agent Context Hub.
 
 Copy this directory into a new private repository, then replace only the placeholders. Do not make your copied vault public.
 
