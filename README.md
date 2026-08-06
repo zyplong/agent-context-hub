@@ -1,6 +1,8 @@
 # Agent Context Hub
 
-Agent Context Hub is a reusable MCP server for shared, versioned context across AI agents and devices.
+[English](README.md) | [简体中文](README.zh-CN.md)
+
+Agent Context Hub is a reusable MCP server for shared, versioned context across AI agents and devices. It is not tied to OpenClaw: Codex, Claude Code, Hermes, Cursor, OpenClaw, and any client that supports Streamable HTTP MCP can connect to the same workspace.
 
 It keeps human-readable Markdown and YAML in a **private GitHub workspace repository** and exposes a small MCP interface. This public repository contains only server code, tests, documentation, and generic examples.
 
@@ -65,8 +67,9 @@ routes:
 
 For cross-device use, run the HTTP server on one trusted machine or server and connect clients through HTTPS.
 
-- [Deployment guide](docs/DEPLOYMENT.md)
-- [OpenClaw setup](docs/OPENCLAW.md)
+- [Deployment guide](docs/DEPLOYMENT.md) | [部署指南（中文）](docs/zh-CN/DEPLOYMENT.md)
+- [OpenClaw setup](docs/OPENCLAW.md) | [OpenClaw 配置（中文）](docs/zh-CN/OPENCLAW.md)
+- [Client compatibility](docs/CLIENTS.md) | [客户端兼容性（中文）](docs/zh-CN/CLIENTS.md)
 - [Security model](SECURITY.md)
 
 The server reads GitHub through a GitHub App installed only on the private workspace repository. The app needs `Contents: Read and write` only if you enable `context_closeout`.

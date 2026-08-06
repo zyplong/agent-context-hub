@@ -1,5 +1,7 @@
 # OpenClaw setup
 
+[English](OPENCLAW.md) | [简体中文](zh-CN/OPENCLAW.md)
+
 OpenClaw stores outbound MCP servers under `mcp.servers` in `~/.openclaw/openclaw.json`.
 
 Add the remote Streamable HTTP server:
