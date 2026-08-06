@@ -79,6 +79,7 @@ export function createPersonalContextMcpServer(
         ]),
         evidence: z.array(z.string().min(1).max(1_000)).max(20),
         next_actions: z.array(z.string().min(1).max(1_000)).max(20),
+        proposed_updates: z.array(z.string().min(1).max(1_000)).max(20).optional(),
       },
       annotations: {
         readOnlyHint: false,
@@ -95,6 +96,7 @@ export function createPersonalContextMcpServer(
       status,
       evidence,
       next_actions,
+      proposed_updates,
     }) => {
       if (!options.canCloseout) {
         return closeoutForbidden();
@@ -110,6 +112,7 @@ export function createPersonalContextMcpServer(
               status,
               evidence,
               nextActions: next_actions,
+              proposedUpdates: proposed_updates,
             },
             options.actor,
           )),

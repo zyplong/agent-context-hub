@@ -23,6 +23,7 @@ routes:
     write:
       - projects/sample-project/CURRENT_STATE.yaml
       - projects/sample-project/NEXT_ACTIONS.md
+      - projects/sample-project/CANDIDATE_UPDATES.yaml
 
   sample_project_review:
     project_id: sample-project
@@ -39,6 +40,7 @@ routes:
     write:
       - projects/sample-project/CURRENT_STATE.yaml
       - projects/sample-project/NEXT_ACTIONS.md
+      - projects/sample-project/CANDIDATE_UPDATES.yaml
 
   legacy_sample_alias:
     project_id: legacy-sample

@@ -39,6 +39,7 @@ describe("context_closeout", () => {
         status: "tested_unit",
         evidence: ["npm test: 28 passed", "npm run build: passed"],
         nextActions: ["在 Hermes 上验证 context_routes"],
+        proposedUpdates: ["可能需要增加远程设备测试。"],
       },
       "hermes-home",
     );
@@ -51,6 +52,7 @@ describe("context_closeout", () => {
       changedPaths: [
         "projects/sample-project/CURRENT_STATE.yaml",
         "projects/sample-project/NEXT_ACTIONS.md",
+        "projects/sample-project/CANDIDATE_UPDATES.yaml",
       ],
     });
     expect(writes).toHaveLength(1);
@@ -64,6 +66,10 @@ describe("context_closeout", () => {
         expect.objectContaining({
           path: "projects/sample-project/NEXT_ACTIONS.md",
           content: expect.stringContaining("- 在 Hermes 上验证 context_routes"),
+        }),
+        expect.objectContaining({
+          path: "projects/sample-project/CANDIDATE_UPDATES.yaml",
+          content: expect.stringContaining("可能需要增加远程设备测试"),
         }),
       ]),
     });

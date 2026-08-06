@@ -548,6 +548,42 @@ function createCloseoutUpdates({
     });
   }
 
+  if ((input.proposedUpdates?.length ?? 0) > 0) {
+    const candidatePath = route.definition.write.find((itemPath) =>
+      itemPath.endsWith("/CANDIDATE_UPDATES.yaml"),
+    );
+    if (!candidatePath) {
+      throw new ContextCloseoutError({
+        code: "CONTEXT_CLOSEOUT_WRITE_FORBIDDEN",
+        message: `Route '${route.route}' does not allow writing CANDIDATE_UPDATES.yaml.`,
+      });
+    }
+    const candidates = parseYamlObject(
+      snapshot.readText(candidatePath),
+      candidatePath,
+    );
+    const existing = Array.isArray(candidates.proposed_updates)
+      ? candidates.proposed_updates
+      : [];
+    updates.push({
+      path: candidatePath,
+      content: stringify({
+        ...candidates,
+        proposed_updates: [
+          ...existing,
+          ...input.proposedUpdates!.map((item) => ({
+            item: item.trim(),
+            reason: "Reported during task closeout; requires user confirmation.",
+            status: "pending_confirmation",
+            observed_at: timestamp,
+            observed_by: actor,
+            source_revision: snapshot.revision,
+          })),
+        ],
+      }),
+    });
+  }
+
   return updates;
 }
 
@@ -603,7 +639,14 @@ function validateCloseoutInput(input: ContextCloseoutInput): void {
       message: `Status '${input.status}' requires at least one evidence item.`,
     });
   }
-  if (containsCredential([input.summary, ...input.evidence, ...input.nextActions])) {
+  if (
+    containsCredential([
+      input.summary,
+      ...input.evidence,
+      ...input.nextActions,
+      ...(input.proposedUpdates ?? []),
+    ])
+  ) {
     throw new ContextCloseoutError({
       code: "CONTEXT_CLOSEOUT_INVALID_STATE",
       message: "Closeout content appears to contain a credential and cannot be synchronized.",
