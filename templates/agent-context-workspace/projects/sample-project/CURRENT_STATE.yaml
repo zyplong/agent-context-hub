@@ -1,0 +1,8 @@
+project: Sample Project
+status: planning
+updated_at: 2026-01-01T00:00:00Z
+current_focus:
+  - Replace this example with a confirmed project objective.
+last_sync:
+  summary: Template initialization only; no real work has been recorded.
+  evidence: []

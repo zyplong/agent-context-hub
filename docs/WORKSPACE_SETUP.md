@@ -6,8 +6,8 @@ The Workspace is the private **data and facts layer**. Agent Context Hub only re
 
 ## Initialize before deploying MCP
 
-1. Use the public `personal-agent-workspace-template` repository.
-2. Create a new private repository from the template.
+1. Copy the public `templates/agent-context-workspace` directory from Agent Context Hub.
+2. Create a new private repository from that template.
 3. Ask an Agent to follow `ONBOARDING_PROMPT.md`.
 4. Let it prefill only sourced facts, ask grouped questions for gaps, and place uncertain facts in `onboarding/PENDING_REVIEW.yaml`.
 5. Review the draft yourself.

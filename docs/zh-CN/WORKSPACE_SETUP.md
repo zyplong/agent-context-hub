@@ -6,8 +6,8 @@ Workspace 是私有的**数据层 / 事实层**。Agent Context Hub 只负责读
 
 ## 先初始化 Workspace，再部署 MCP
 
-1. 使用公开的 `personal-agent-workspace-template` 仓库。
-2. 由模板创建新的私有仓库。
+1. 使用 Agent Context Hub 中公开的 `templates/agent-context-workspace` 目录。
+2. 由该模板创建新的私有仓库。
 3. 让 Agent 按 `ONBOARDING_PROMPT.md` 执行。
 4. Agent 只能预填有来源的事实；缺失项分组提问；不确定内容放入 `onboarding/PENDING_REVIEW.yaml`。
 5. 用户自行复核草稿。

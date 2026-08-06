@@ -32,7 +32,7 @@ cd agent-context-hub
 npm install
 npm test
 
-export PERSONAL_CONTEXT_WORKSPACE="$PWD/examples/personal-context-workspace"
+export PERSONAL_CONTEXT_WORKSPACE="$PWD/templates/agent-context-workspace"
 npm run dev
 ```
 
@@ -42,7 +42,7 @@ For a guided first setup, start with [Quick start](docs/QUICK_START.md) | [å¿«é€
 
 ## Create your private workspace
 
-Copy [`examples/personal-context-workspace`](examples/personal-context-workspace) into a new **private** GitHub repository. Replace the sample profile, rules, projects, and route map with your own information.
+Use [`templates/agent-context-workspace`](templates/agent-context-workspace) as the starter for a new **private** GitHub repository. Replace the sample profile, rules, projects, and route map with your own information.
 
 Never publish that workspace. Do not put tokens, private keys, passwords, personal documents, or chat transcripts in it.
 
