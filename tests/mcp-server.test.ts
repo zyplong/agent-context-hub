@@ -33,6 +33,7 @@ describe("Agent Context Hub server", () => {
         "context_bootstrap",
         "context_closeout",
         "context_query",
+        "context_review_candidate",
         "context_routes",
       ]);
 

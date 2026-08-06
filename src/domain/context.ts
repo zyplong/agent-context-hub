@@ -94,6 +94,32 @@ export interface ContextCloseoutResult {
   changedPaths: string[];
 }
 
+export type CandidateUpdateStatus =
+  | "pending_confirmation"
+  | "accepted"
+  | "rejected"
+  | "superseded";
+
+export interface CandidateReviewInput {
+  projectHint: string;
+  routeHint?: string;
+  baseRevision: string;
+  candidateId: string;
+  status: Exclude<CandidateUpdateStatus, "pending_confirmation">;
+  resolutionNote?: string;
+}
+
+export interface CandidateReviewResult {
+  projectId: string;
+  route: string;
+  candidateId: string;
+  status: Exclude<CandidateUpdateStatus, "pending_confirmation">;
+  previousRevision: string;
+  workspaceRevision: string;
+  commitUrl?: string;
+  changedPaths: string[];
+}
+
 export interface WorkspaceWrite {
   path: string;
   content: string;

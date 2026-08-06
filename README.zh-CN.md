@@ -23,6 +23,7 @@ Agent Context Hub 是一个可复用的 MCP 服务，用于让多个 AI Agent �
 | `context_bootstrap` | 按任务加载最小必要上下文，并返回工作区版本。 |
 | `context_query` | 在指定范围内检索，结果携带来源路径。 |
 | `context_closeout` | 将有证据的任务收口写入被允许的状态文件。 |
+| `context_review_candidate` | 接受、拒绝或标记候选更新为已替代；不会自动把它升级为正式状态。 |
 
 ## 快速开始
 

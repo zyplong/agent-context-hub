@@ -1,10 +1,14 @@
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 import { parse, stringify } from "yaml";
 import { z } from "zod";
 
 import type {
   BootstrapInput,
+  CandidateReviewInput,
+  CandidateReviewResult,
+  CandidateUpdateStatus,
   ContextCloseoutErrorDetails,
   ContextCloseoutInput,
   ContextCloseoutResult,
@@ -253,6 +257,81 @@ export class PersonalContext {
       matches,
       totalChars,
       truncated,
+    };
+  }
+
+  async reviewCandidate(
+    input: CandidateReviewInput,
+    actor = "unknown-agent",
+  ): Promise<CandidateReviewResult> {
+    if (!this.#writer) {
+      throw new ContextCloseoutError({
+        code: "CONTEXT_CLOSEOUT_UNAVAILABLE",
+        message: "This Personal Context server is not configured with a workspace writer.",
+      });
+    }
+    validateCandidateReview(input);
+    const snapshot = await this.source.createSnapshot();
+    if (input.baseRevision !== snapshot.revision) {
+      throw new ContextCloseoutError({
+        code: "CONTEXT_CLOSEOUT_STALE",
+        message: "Context changed since the candidate was read; reload it before reviewing.",
+      });
+    }
+    const resolvedRoute = resolveRoute(readContextMap(snapshot), {
+      task: "review candidate update",
+      projectHint: input.projectHint,
+      routeHint: input.routeHint,
+    });
+    if (!resolvedRoute.projectId || !resolvedRoute.definition) {
+      throw new ContextCloseoutError({
+        code: "CONTEXT_CLOSEOUT_WRITE_FORBIDDEN",
+        message: "A candidate review must resolve to a project-specific route with an explicit write policy.",
+      });
+    }
+    const candidatePath = findCandidatePath(resolvedRoute.definition.write, resolvedRoute.route);
+    const document = parseYamlObject(snapshot.readText(candidatePath), candidatePath);
+    const candidates = parseCandidateRecords(document.proposed_updates, candidatePath);
+    const index = candidates.findIndex((candidate) => candidate.id === input.candidateId);
+    if (index === -1) {
+      throw new ContextCloseoutError({
+        code: "CONTEXT_CLOSEOUT_INVALID_STATE",
+        message: `Candidate '${input.candidateId}' was not found in '${candidatePath}'.`,
+      });
+    }
+    const candidate = candidates[index]!;
+    if (candidate.status !== "pending_confirmation") {
+      throw new ContextCloseoutError({
+        code: "CONTEXT_CLOSEOUT_INVALID_STATE",
+        message: `Candidate '${input.candidateId}' is already ${candidate.status}.`,
+      });
+    }
+    const timestamp = this.#now().toISOString();
+    candidates[index] = {
+      ...candidate,
+      status: input.status,
+      reviewed_at: timestamp,
+      reviewed_by: actor,
+      resolution_note: input.resolutionNote?.trim() || null,
+    };
+    const updates = [{
+      path: candidatePath,
+      content: stringify({ ...document, proposed_updates: candidates }),
+    }];
+    const result = await this.#writer.commit({
+      expectedRevision: snapshot.revision,
+      message: `context: ${input.status} candidate ${input.candidateId} for ${resolvedRoute.projectId}`,
+      updates,
+    });
+    return {
+      projectId: resolvedRoute.projectId,
+      route: resolvedRoute.route,
+      candidateId: input.candidateId,
+      status: input.status,
+      previousRevision: snapshot.revision,
+      workspaceRevision: result.workspaceRevision,
+      commitUrl: result.commitUrl,
+      changedPaths: [candidatePath],
     };
   }
 }
@@ -549,42 +628,133 @@ function createCloseoutUpdates({
   }
 
   if ((input.proposedUpdates?.length ?? 0) > 0) {
-    const candidatePath = route.definition.write.find((itemPath) =>
-      itemPath.endsWith("/CANDIDATE_UPDATES.yaml"),
-    );
-    if (!candidatePath) {
-      throw new ContextCloseoutError({
-        code: "CONTEXT_CLOSEOUT_WRITE_FORBIDDEN",
-        message: `Route '${route.route}' does not allow writing CANDIDATE_UPDATES.yaml.`,
-      });
-    }
+    const candidatePath = findCandidatePath(route.definition.write, route.route);
     const candidates = parseYamlObject(
       snapshot.readText(candidatePath),
       candidatePath,
     );
-    const existing = Array.isArray(candidates.proposed_updates)
-      ? candidates.proposed_updates
-      : [];
+    const existing = parseCandidateRecords(candidates.proposed_updates, candidatePath);
+    const pendingHashes = new Set(
+      existing
+        .filter((candidate) => candidate.status === "pending_confirmation")
+        .map((candidate) => candidate.content_hash),
+    );
+    const additions: CandidateRecord[] = [];
+    for (const proposedUpdate of input.proposedUpdates ?? []) {
+      const item = proposedUpdate.trim();
+      const contentHash = candidateContentHash(item);
+      if (pendingHashes.has(contentHash)) {
+        continue;
+      }
+      pendingHashes.add(contentHash);
+      additions.push(createCandidateRecord(item, timestamp, actor, snapshot.revision));
+    }
     updates.push({
       path: candidatePath,
       content: stringify({
         ...candidates,
-        proposed_updates: [
-          ...existing,
-          ...input.proposedUpdates!.map((item) => ({
-            item: item.trim(),
-            reason: "Reported during task closeout; requires user confirmation.",
-            status: "pending_confirmation",
-            observed_at: timestamp,
-            observed_by: actor,
-            source_revision: snapshot.revision,
-          })),
-        ],
+        proposed_updates: [...existing, ...additions],
       }),
     });
   }
 
   return updates;
+}
+
+interface CandidateRecord {
+  id: string;
+  content_hash: string;
+  item: string;
+  reason: string;
+  status: CandidateUpdateStatus;
+  observed_at: string;
+  observed_by: string;
+  source_revision: string;
+  reviewed_at?: string | null;
+  reviewed_by?: string | null;
+  resolution_note?: string | null;
+}
+
+function findCandidatePath(writePaths: string[], route: string): string {
+  const candidatePath = writePaths.find((itemPath) =>
+    itemPath.endsWith("/CANDIDATE_UPDATES.yaml"),
+  );
+  if (!candidatePath) {
+    throw new ContextCloseoutError({
+      code: "CONTEXT_CLOSEOUT_WRITE_FORBIDDEN",
+      message: `Route '${route}' does not allow writing CANDIDATE_UPDATES.yaml.`,
+    });
+  }
+  return candidatePath;
+}
+
+function parseCandidateRecords(value: unknown, itemPath: string): CandidateRecord[] {
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    throw new ContextCloseoutError({
+      code: "CONTEXT_CLOSEOUT_INVALID_STATE",
+      message: `Expected '${itemPath}' proposed_updates to be a YAML array.`,
+    });
+  }
+  return value.map((candidate, index) => {
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+      throw new ContextCloseoutError({
+        code: "CONTEXT_CLOSEOUT_INVALID_STATE",
+        message: `Candidate ${index + 1} in '${itemPath}' must be an object.`,
+      });
+    }
+    const record = candidate as Record<string, unknown>;
+    const status = record.status;
+    if (
+      typeof record.id !== "string" ||
+      typeof record.content_hash !== "string" ||
+      typeof record.item !== "string" ||
+      typeof record.reason !== "string" ||
+      typeof status !== "string" ||
+      !isCandidateStatus(status) ||
+      typeof record.observed_at !== "string" ||
+      typeof record.observed_by !== "string" ||
+      typeof record.source_revision !== "string"
+    ) {
+      throw new ContextCloseoutError({
+        code: "CONTEXT_CLOSEOUT_INVALID_STATE",
+        message: `Candidate ${index + 1} in '${itemPath}' has an invalid lifecycle record.`,
+      });
+    }
+    return record as unknown as CandidateRecord;
+  });
+}
+
+function createCandidateRecord(
+  item: string,
+  timestamp: string,
+  actor: string,
+  revision: string,
+): CandidateRecord {
+  const contentHash = candidateContentHash(item);
+  return {
+    id: `candidate-${contentHash.slice(0, 16)}`,
+    content_hash: contentHash,
+    item,
+    reason: "Reported during task closeout; requires user confirmation.",
+    status: "pending_confirmation",
+    observed_at: timestamp,
+    observed_by: actor,
+    source_revision: revision,
+    reviewed_at: null,
+    reviewed_by: null,
+    resolution_note: null,
+  };
+}
+
+function candidateContentHash(item: string): string {
+  return createHash("sha256").update(item.trim()).digest("hex");
+}
+
+function isCandidateStatus(value: string): value is CandidateUpdateStatus {
+  return ["pending_confirmation", "accepted", "rejected", "superseded"].includes(value);
 }
 
 function parseYamlObject(content: string, itemPath: string): Record<string, unknown> {
@@ -650,6 +820,27 @@ function validateCloseoutInput(input: ContextCloseoutInput): void {
     throw new ContextCloseoutError({
       code: "CONTEXT_CLOSEOUT_INVALID_STATE",
       message: "Closeout content appears to contain a credential and cannot be synchronized.",
+    });
+  }
+}
+
+function validateCandidateReview(input: CandidateReviewInput): void {
+  if (!input.projectHint.trim() || !input.baseRevision.trim() || !input.candidateId.trim()) {
+    throw new ContextCloseoutError({
+      code: "CONTEXT_CLOSEOUT_INVALID_STATE",
+      message: "projectHint, baseRevision, and candidateId must not be empty.",
+    });
+  }
+  if (!isCandidateStatus(input.status)) {
+    throw new ContextCloseoutError({
+      code: "CONTEXT_CLOSEOUT_INVALID_STATE",
+      message: "Candidate review status must be accepted, rejected, or superseded.",
+    });
+  }
+  if (input.resolutionNote && containsCredential([input.resolutionNote])) {
+    throw new ContextCloseoutError({
+      code: "CONTEXT_CLOSEOUT_INVALID_STATE",
+      message: "Candidate review content appears to contain a credential and cannot be synchronized.",
     });
   }
 }

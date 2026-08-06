@@ -24,7 +24,7 @@ Authorization: Bearer YOUR_DEVICE_TOKEN
 
 1. 使用 Streamable HTTP 连接。
 2. 发送 `Authorization: Bearer <设备Token>`。
-3. 发现 `context_routes`、`context_bootstrap`、`context_query`、`context_closeout`。
+3. 发现 `context_routes`、`context_bootstrap`、`context_query`、`context_closeout`、`context_review_candidate`。
 4. 每次任务前 bootstrap；仅在真实任务结束后 closeout。
 
 每台设备或每个 Agent 都应使用独立 Token；即使多个客户端在同一台机器运行，也便于以后单独轮换或撤销。客户端具体配置语法请参考各自的 MCP 文档。

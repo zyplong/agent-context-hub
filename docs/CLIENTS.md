@@ -24,7 +24,7 @@ The client-specific configuration location and UI differ, but the server contrac
 
 1. Connect with Streamable HTTP.
 2. Send `Authorization: Bearer <device-token>`.
-3. Discover `context_routes`, `context_bootstrap`, `context_query`, and `context_closeout`.
+3. Discover `context_routes`, `context_bootstrap`, `context_query`, `context_closeout`, and `context_review_candidate`.
 4. Bootstrap before a task; close out only after a real task.
 
 Create a unique token per device or agent, even when several clients run on the same machine. See each client's own MCP documentation for its configuration syntax.

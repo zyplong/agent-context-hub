@@ -23,7 +23,7 @@ Modify unrelated client settings, bypass authentication, or claim success withou
 ## Copyable prompt
 
 ```text
-Register the generated Agent Context Hub MCP configuration for this client. Show the exact config target, ask confirmation, apply only that change, reload/restart as required, and run a live probe. Report whether all four tools are discovered.
+Register the generated Agent Context Hub MCP configuration for this client. Show the exact config target, ask confirmation, apply only that change, reload/restart as required, and run a live probe. Report whether all five tools are discovered.
 ```
 
 ## Success output
@@ -36,7 +36,7 @@ Exact connection/auth/configuration failure and one safe next step.
 
 ## Acceptance criteria
 
-context_routes, context_bootstrap, context_query, and context_closeout are discovered.
+context_routes, context_bootstrap, context_query, context_closeout, and context_review_candidate are discovered.
 
 ## Security notes
 
@@ -45,4 +45,3 @@ Keep the token masked in reports.
 ## Next entry
 
 [10-first-read-test](./10-first-read-test.md)
-
