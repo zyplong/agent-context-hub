@@ -1,5 +1,7 @@
 # Deployment guide
 
+[English](DEPLOYMENT.md) | [简体中文](zh-CN/DEPLOYMENT.md)
+
 ## Create a GitHub App
 
 Create a GitHub App owned by your account or organization. Install it only on the private context workspace repository.
