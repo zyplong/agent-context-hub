@@ -157,6 +157,7 @@ describe("context_closeout MCP tool", () => {
           status: "tested_unit",
           evidence: ["npm test passed"],
           next_actions: ["在 Hermes 上验证"],
+          proposed_updates: ["在另一台设备上进行真实连接测试。"],
         },
       });
 

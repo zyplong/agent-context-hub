@@ -1,5 +1,7 @@
 # Security
 
+[English](SECURITY.md) | [简体中文](SECURITY.zh-CN.md)
+
 ## Keep private data out of this repository
 
 Never commit a real `.env`, device token, GitHub App private key, GitHub installation ID, personal workspace export, network hostname, or personal profile.

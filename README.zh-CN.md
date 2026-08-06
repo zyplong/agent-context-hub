@@ -4,6 +4,8 @@
 
 Agent Context Hub 是一个可复用的 MCP 服务，用于让多个 AI Agent 和多台设备读取同一份、可版本追踪的上下文。它不局限于 OpenClaw：Codex、Claude Code、Hermes、Cursor、OpenClaw，以及任何支持 Streamable HTTP MCP 的客户端，都能连接到同一个工作区。
 
+> **它不是个人工作台。** Agent Context Hub 不是 Dashboard（仪表盘）、任务管理器、聊天 UI，也不是一个新的 Agent。它是共享上下文基础设施：私有 Workspace 是数据层 / 事实层；Agent Context Hub 是访问层 / 同步层 / 权限层 / 版本层。
+
 它将可读的 Markdown 和 YAML 保存在一个**私有 GitHub 上下文工作区仓库**中，并以少量 MCP 工具提供读取和受控写回。本公开仓库只包含服务代码、测试、说明和通用示例。
 
 ## 解决什么问题
@@ -35,6 +37,8 @@ npm run dev
 ```
 
 此时 stdio MCP 服务已经可以被 MCP 客户端启动。它启动后不会持续打印普通日志。
+
+需要完整引导时，先阅读[快速开始](docs/zh-CN/QUICK_START.md)。
 
 ## 创建私有上下文工作区
 
@@ -70,6 +74,11 @@ routes:
 - [部署指南](docs/zh-CN/DEPLOYMENT.md)
 - [OpenClaw 配置](docs/zh-CN/OPENCLAW.md)
 - [客户端兼容性](docs/zh-CN/CLIENTS.md)
+- [Workspace 初始化](docs/zh-CN/WORKSPACE_SETUP.md)
+- [Agent 提示词](docs/zh-CN/AGENT_PROMPTS.md)
+- [Tailscale 教程](docs/zh-CN/TAILSCALE.md)
+- [后台与开机启动](docs/zh-CN/BACKGROUND_SERVICE.md)
+- [故障排查](docs/zh-CN/TROUBLESHOOTING.md)
 - [安全模型](SECURITY.md)
 
 服务使用 GitHub App 读取私有工作区。只有开启 `context_closeout` 写回时，GitHub App 才需要 `Contents: Read and write`。
