@@ -76,6 +76,7 @@ routes:
 - [客户端兼容性](docs/zh-CN/CLIENTS.md)
 - [Workspace 初始化](docs/zh-CN/WORKSPACE_SETUP.md)
 - [Agent 提示词](docs/zh-CN/AGENT_PROMPTS.md)
+- [分阶段提示词包](prompts/zh-CN/README.md)
 - [Tailscale 教程](docs/zh-CN/TAILSCALE.md)
 - [后台与开机启动](docs/zh-CN/BACKGROUND_SERVICE.md)
 - [故障排查](docs/zh-CN/TROUBLESHOOTING.md)

@@ -76,6 +76,7 @@ For cross-device use, run the HTTP server on one trusted machine or server and c
 - [Client compatibility](docs/CLIENTS.md) | [客户端兼容性（中文）](docs/zh-CN/CLIENTS.md)
 - [Workspace setup](docs/WORKSPACE_SETUP.md) | [Workspace 初始化（中文）](docs/zh-CN/WORKSPACE_SETUP.md)
 - [Agent prompts](docs/AGENT_PROMPTS.md) | [Agent 提示词（中文）](docs/zh-CN/AGENT_PROMPTS.md)
+- [Phase-by-phase Prompt Pack](prompts/README.md) | [分阶段提示词包（中文）](prompts/zh-CN/README.md)
 - [Tailscale guide](docs/TAILSCALE.md) | [Tailscale 教程（中文）](docs/zh-CN/TAILSCALE.md)
 - [Background service](docs/BACKGROUND_SERVICE.md) | [后台与开机启动（中文）](docs/zh-CN/BACKGROUND_SERVICE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md) | [故障排查（中文）](docs/zh-CN/TROUBLESHOOTING.md)
