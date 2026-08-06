@@ -1,0 +1,5 @@
+common:
+  always_read: []
+routes:
+  broken_route:
+    read: projects/broken/CURRENT_STATE.yaml

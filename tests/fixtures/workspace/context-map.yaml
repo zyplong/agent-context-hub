@@ -1,0 +1,79 @@
+common:
+  always_read:
+    - profile/RESPONSE_PREFERENCES.md
+    - rules/EVIDENCE_POLICY.md
+
+routes:
+  sample_project_code:
+    project_id: sample-project
+    aliases:
+      - sample-project
+      - Sample Project
+      - 示例项目
+    task_aliases:
+      - code
+      - coding
+      - 编码
+      - 修改代码
+      - 修复
+    read:
+      - projects/sample-project/CURRENT_STATE.yaml
+      - projects/sample-project/NEXT_ACTIONS.md
+      - skills/project-handoff/SKILL.md
+    write:
+      - projects/sample-project/CURRENT_STATE.yaml
+      - projects/sample-project/NEXT_ACTIONS.md
+
+  sample_project_review:
+    project_id: sample-project
+    aliases:
+      - sample-project
+      - Sample Project
+      - 示例项目
+    task_aliases:
+      - review
+      - 审查
+      - 复盘
+    read:
+      - projects/sample-project/NEXT_ACTIONS.md
+    write:
+      - projects/sample-project/CURRENT_STATE.yaml
+      - projects/sample-project/NEXT_ACTIONS.md
+
+  legacy_sample_alias:
+    project_id: legacy-sample
+    aliases:
+      - sample-project
+    task_aliases:
+      - legacy
+    read: []
+
+  collision-route:
+    project_id: collision-one
+    read: []
+
+  collision_route:
+    project_id: collision-two
+    read: []
+
+  job_search:
+    project_id: job-search
+    aliases:
+      - job-search
+      - 求职
+    task_aliases:
+      - resume
+      - 简历
+      - update resume
+    read:
+      - projects/job-search/CURRENT_STATE.yaml
+
+  job_search_review:
+    project_id: job-search
+    aliases:
+      - job-search
+      - 求职
+    task_aliases:
+      - review applications
+    read:
+      - projects/job-search/CURRENT_STATE.yaml
