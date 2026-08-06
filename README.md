@@ -23,6 +23,7 @@ It keeps human-readable Markdown and YAML in a **private GitHub workspace reposi
 | `context_bootstrap` | Load minimal task context and return a workspace revision. |
 | `context_query` | Search selected workspace scopes with source paths. |
 | `context_closeout` | Write an evidence-backed closeout to approved files. |
+| `context_review_candidate` | Accept, reject, or supersede one pending candidate without auto-promoting it to formal state. |
 
 ## Quick start
 

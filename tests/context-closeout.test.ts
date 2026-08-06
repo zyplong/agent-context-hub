@@ -186,6 +186,70 @@ describe("context_closeout", () => {
       details: { code: "CONTEXT_CLOSEOUT_INVALID_STATE" },
     });
   });
+
+  it("deduplicates matching pending candidate updates by content hash", async () => {
+    const writes: WorkspaceWriteRequest[] = [];
+    const baseRevision = await fixtureRevision();
+    const context = new PersonalContext(new FileSystemWorkspaceSource(fixtureRoot), {
+      writer: {
+        commit: async (request) => {
+          writes.push(request);
+          return { workspaceRevision: "github:deduplicated" };
+        },
+      },
+      now: () => new Date("2026-08-06T02:00:00Z"),
+    });
+
+    await context.closeout({
+      projectHint: "sample-project",
+      routeHint: "sample_project_code",
+      baseRevision,
+      summary: "记录一个待确认更新。",
+      status: "in_progress",
+      evidence: [],
+      nextActions: [],
+      proposedUpdates: ["在第二台设备验证同步。", "在第二台设备验证同步。"],
+    });
+
+    const candidateWrite = writes[0]!.updates.find((update) =>
+      update.path.endsWith("CANDIDATE_UPDATES.yaml"),
+    );
+    expect(candidateWrite?.content).toContain("content_hash:");
+    expect(candidateWrite?.content.match(/candidate-/g)).toHaveLength(1);
+  });
+
+  it.each(["accepted", "rejected", "superseded"] as const)(
+    "records a %s candidate review without changing formal project state",
+    async (status) => {
+      const writes: WorkspaceWriteRequest[] = [];
+      const source = candidateWorkspaceSource();
+      const baseRevision = await source.createSnapshot().then((snapshot) => snapshot.revision);
+      const context = new PersonalContext(source, {
+        writer: {
+          commit: async (request) => {
+            writes.push(request);
+            return { workspaceRevision: `github:${status}` };
+          },
+        },
+        now: () => new Date("2026-08-06T03:00:00Z"),
+      });
+
+      const result = await context.reviewCandidate({
+        projectHint: "sample-project",
+        routeHint: "sample_project_code",
+        baseRevision,
+        candidateId: "candidate-test-update",
+        status,
+        resolutionNote: "用户已复核。",
+      }, "human-reviewer");
+
+      expect(result).toMatchObject({ status, changedPaths: ["projects/sample-project/CANDIDATE_UPDATES.yaml"] });
+      expect(writes).toHaveLength(1);
+      expect(writes[0]!.updates).toHaveLength(1);
+      expect(writes[0]!.updates[0]!.content).toContain(`status: ${status}`);
+      expect(writes[0]!.updates[0]!.content).toContain("reviewed_by: human-reviewer");
+    },
+  );
 });
 
 async function fixtureRevision(): Promise<string> {
@@ -206,6 +270,39 @@ function completedWorkspaceSource(): WorkspaceSource {
           return itemPath === "projects/sample-project/CURRENT_STATE.yaml"
             ? content.replace("status: in_progress", "status: completed")
             : content;
+        },
+        getMetadata: snapshot.getMetadata.bind(snapshot),
+        listTextFiles: snapshot.listTextFiles.bind(snapshot),
+      };
+    },
+  };
+}
+
+function candidateWorkspaceSource(): WorkspaceSource {
+  const source = new FileSystemWorkspaceSource(fixtureRoot);
+  return {
+    async createSnapshot() {
+      const snapshot = await source.createSnapshot();
+      return {
+        revision: snapshot.revision,
+        readText(itemPath: string) {
+          if (itemPath === "projects/sample-project/CANDIDATE_UPDATES.yaml") {
+            return `schema_version: 1
+proposed_updates:
+  - id: candidate-test-update
+    content_hash: test-hash
+    item: Test update
+    reason: Requires confirmation
+    status: pending_confirmation
+    observed_at: "2026-08-06T00:00:00.000Z"
+    observed_by: test-agent
+    source_revision: ${snapshot.revision}
+    reviewed_at: null
+    reviewed_by: null
+    resolution_note: null
+`;
+          }
+          return snapshot.readText(itemPath);
         },
         getMetadata: snapshot.getMetadata.bind(snapshot),
         listTextFiles: snapshot.listTextFiles.bind(snapshot),

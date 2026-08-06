@@ -143,6 +143,53 @@ export function createPersonalContextMcpServer(
   );
 
   server.registerTool(
+    "context_review_candidate",
+    {
+      title: "Review a proposed context update",
+      description:
+        "Accept, reject, or supersede one pending candidate update. This records a human-reviewed lifecycle decision in CANDIDATE_UPDATES.yaml and never promotes the candidate into formal project state automatically.",
+      inputSchema: {
+        project_hint: z.string().min(1),
+        route_hint: z.string().min(1).optional(),
+        base_revision: z.string().min(1),
+        candidate_id: z.string().min(1),
+        status: z.enum(["accepted", "rejected", "superseded"]),
+        resolution_note: z.string().min(1).max(1_000).optional(),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async ({ project_hint, route_hint, base_revision, candidate_id, status, resolution_note }) => {
+      if (!options.canCloseout) {
+        return closeoutForbidden();
+      }
+      try {
+        return success({
+          ...(await context.reviewCandidate(
+            {
+              projectHint: project_hint,
+              routeHint: route_hint,
+              baseRevision: base_revision,
+              candidateId: candidate_id,
+              status,
+              resolutionNote: resolution_note,
+            },
+            options.actor,
+          )),
+        });
+      } catch (error) {
+        return error instanceof ContextRouteError
+          ? routeError(error)
+          : closeoutError(error);
+      }
+    },
+  );
+
+  server.registerTool(
     "context_query",
     {
       title: "Query personal context",

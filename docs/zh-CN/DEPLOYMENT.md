@@ -63,4 +63,4 @@ curl http://127.0.0.1:3000/healthz
 openclaw mcp doctor agent-context-hub --probe
 ```
 
-成功时应看到四个 MCP 工具。
+成功时应看到五个 MCP 工具。

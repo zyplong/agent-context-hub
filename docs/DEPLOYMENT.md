@@ -63,4 +63,4 @@ Every device should run its MCP client's equivalent of a live probe. In OpenClaw
 openclaw mcp doctor agent-context-hub --probe
 ```
 
-The probe should list all four MCP tools.
+The probe should list all five MCP tools.
