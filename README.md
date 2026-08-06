@@ -80,6 +80,7 @@ For cross-device use, run the HTTP server on one trusted machine or server and c
 - [Tailscale guide](docs/TAILSCALE.md) | [Tailscale 教程（中文）](docs/zh-CN/TAILSCALE.md)
 - [Background service](docs/BACKGROUND_SERVICE.md) | [后台与开机启动（中文）](docs/zh-CN/BACKGROUND_SERVICE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md) | [故障排查（中文）](docs/zh-CN/TROUBLESHOOTING.md)
+- [Real multi-device validation](docs/REAL_MULTI_DEVICE_VALIDATION.md) | [真实多设备验收（中文）](docs/zh-CN/REAL_MULTI_DEVICE_VALIDATION.md)
 - [Security model](SECURITY.md)
 
 The server reads GitHub through a GitHub App installed only on the private workspace repository. The app needs `Contents: Read and write` only if you enable `context_closeout`.
