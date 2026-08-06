@@ -37,7 +37,7 @@ tailscale serve status
 
 使用客户端 A（例如 OpenClaw）及其独立 Token：
 
-1. 确认发现 `context_routes`、`context_bootstrap`、`context_query`、`context_closeout`。
+1. 确认发现 `context_routes`、`context_bootstrap`、`context_query`、`context_closeout`、`context_review_candidate`。
 2. 对 `context-sync-test` 调用 `context_bootstrap`，保存 **Revision A**。
 3. 使用 Revision A 调用 `context_closeout`，只写入事实性摘要、证据和测试专用下一步。
 4. 保存返回的 **Revision B**、Commit URL 和 `changedPaths`。
@@ -68,7 +68,7 @@ error.code: CONTEXT_CLOSEOUT_STALE
 
 ## 验收标准
 
-- 两台设备都发现四个 MCP 工具。
+- 两台设备都发现五个 MCP 工具。
 - 两端读取同一个私有 Workspace，并依次确认 Revision B、Revision C。
 - GitHub 中有两条对应的测试 Commit。
 - 使用旧 Revision B 的回写被拒绝。

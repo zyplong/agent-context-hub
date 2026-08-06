@@ -23,7 +23,7 @@
 
 | Step | Client | Expected result | Actual result | Evidence |
 | --- | --- | --- | --- | --- |
-| Tool discovery | A | Four MCP tools |  |  |
+| Tool discovery | A | Five MCP tools |  |  |
 | Bootstrap | A | Revision A |  |  |
 | Closeout | A | Revision B + commit |  |  |
 | Bootstrap | B | Sees Revision B |  |  |

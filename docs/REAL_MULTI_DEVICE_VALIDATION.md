@@ -37,7 +37,7 @@ Record the actual private MCP URL in the private report. Do not use a public Fun
 
 Use Client A (for example, OpenClaw) with its unique token:
 
-1. Confirm it discovers `context_routes`, `context_bootstrap`, `context_query`, and `context_closeout`.
+1. Confirm it discovers `context_routes`, `context_bootstrap`, `context_query`, `context_closeout`, and `context_review_candidate`.
 2. Call `context_bootstrap` for `context-sync-test`; save **Revision A**.
 3. Call `context_closeout` with Revision A, factual summary, evidence, and a test-only next action.
 4. Save the returned **Revision B**, commit URL, and `changedPaths`.
@@ -68,7 +68,7 @@ Do not retry using the stale revision. Bootstrap again, review Revision C, then 
 
 ## Acceptance criteria
 
-- Both devices discover all four MCP tools.
+- Both devices discover all five MCP tools.
 - Both read the same private Workspace and agree on Revision B then Revision C.
 - GitHub contains the two expected test commits.
 - The stale Revision B write is rejected.
