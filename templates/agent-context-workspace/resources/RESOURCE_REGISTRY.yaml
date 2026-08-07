@@ -1,0 +1,19 @@
+resources:
+  sample-paper:
+    type: pdf
+    title: Example Research Paper
+    purpose:
+      - example
+      - methodology review
+    location:
+      type: external
+      uri: external://replace-me
+    access: user_required
+    status: unavailable
+    summary: Example metadata-only resource entry. Keep the actual document outside this workspace.
+    required_for:
+      - inspect exact source details
+
+# Resource Registry is metadata-only.
+# Do not store document contents, chunks, embeddings, credentials, signed URLs,
+# or large binary files in Agent Context Hub.
