@@ -25,6 +25,19 @@ Agent Context Hub 是一个可复用的 MCP 服务，用于让多个 AI Agent �
 | `context_closeout` | 将有证据的任务收口写入被允许的状态文件。 |
 | `context_review_candidate` | 接受、拒绝或标记候选更新为已替代；不会自动把它升级为正式状态。 |
 
+## 客户端支持状态
+
+服务器对支持 Streamable HTTP MCP 的客户端是**协议兼容**的，但“协议兼容”不等于“已经完成真实环境接入验证”。
+
+| 客户端 | 当前状态 |
+| --- | --- |
+| OpenClaw | 已有配置文档；每个版本仍应按真实验收报告记录 Live Validation（真实验证）。 |
+| Codex | 协议兼容；除非真实验收报告已记录，否则视为真实接入待验证。 |
+| Hermes | 协议兼容；除非真实验收报告已记录，否则视为真实接入待验证。 |
+| Claude Code | 协议兼容；除非真实验收报告已记录，否则视为真实接入待验证。 |
+
+在 README 或 Release 中写“已真实验证”前，请先按[真实多设备验收](docs/zh-CN/REAL_MULTI_DEVICE_VALIDATION.md)执行并保存证据。
+
 ## 快速开始
 
 ```bash
@@ -100,6 +113,8 @@ npm run http:start
 3. Agent 执行任务。
 4. 完成、暂停或阻塞时，携带原 revision、事实摘要、证据和下一步调用 `context_closeout`。
 5. 服务校验写入路径和并发版本，创建 Git commit，并返回新 revision 与 commit URL。
+6. 未验证信息可以进入 Candidate（候选更新），再通过 `context_review_candidate` 标记为 `accepted`、`rejected` 或 `superseded`。
+7. **`accepted` 不等于正式状态已更新。** 它只表示候选内容已经通过审核；正式状态仍需重新 `context_bootstrap`，再通过有证据的 `context_closeout` 写入。
 
 不要上传完整聊天记录；工作区只保存简洁、可验证的项目状态。
 
