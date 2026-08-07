@@ -15,6 +15,16 @@ Agent Context Hub 是一个可复用的 MCP 服务，用于让多个 AI Agent �
 - 每台设备使用独立 Token，可以单独撤销权限。
 - 任务结束同步只能更新白名单中的项目状态文件，并会拒绝过期的并发写入。
 
+## 资源边界
+
+Agent Context Hub 管理的是**跨 Agent 共享的执行上下文**，不是通用 RAG 知识库。它可以保存轻量级的外部资源元数据，让切换后的 Agent 知道：有哪些重要资料、为什么需要、资料在哪里、当前客户端能否访问。
+
+模板中提供 `resources/RESOURCE_REGISTRY.yaml`。这里只保存资源引用和简洁摘要，不保存完整 PDF、文档 chunks、Embedding、数据集、凭据或临时签名下载链接。
+
+当任务必需资料缺失时，Agent 应明确说明当前 Context Sufficiency（上下文充分性）不足，并请求用户上传资料、授权访问现有位置，或调用已经拥有该资料的外部检索 / RAG 系统。
+
+详见[资源边界与缺失上下文处理](docs/zh-CN/RESOURCE_BOUNDARY.md)。
+
 ## MCP 工具
 
 | 工具 | 作用 |
@@ -56,7 +66,7 @@ npm run dev
 
 ## 创建私有上下文工作区
 
-把 [`templates/agent-context-workspace`](templates/agent-context-workspace) 作为模板复制到一个新的**私有** GitHub 仓库，再用自己的内容替换示例 profile、rules、projects 与 route map。
+把 [`templates/agent-context-workspace`](templates/agent-context-workspace) 作为模板复制到一个新的**私有** GitHub 仓库，再用自己的内容替换示例 profile、rules、projects、route map 与资源注册表。
 
 不要公开这个工作区。不要放入 Token、私钥、密码、私人文档或完整聊天记录。
 
@@ -67,6 +77,7 @@ common:
   always_read:
     - profile/RESPONSE_PREFERENCES.md
     - rules/EVIDENCE_POLICY.md
+    - resources/RESOURCE_REGISTRY.yaml
 
 routes:
   sample_project_code:
@@ -90,6 +101,7 @@ routes:
 - [客户端兼容性](docs/zh-CN/CLIENTS.md)
 - [Workspace 初始化](docs/zh-CN/WORKSPACE_SETUP.md)
 - [Agent 提示词](docs/zh-CN/AGENT_PROMPTS.md)
+- [资源边界](docs/zh-CN/RESOURCE_BOUNDARY.md)
 - [分阶段提示词包](prompts/zh-CN/README.md)
 - [Tailscale 教程](docs/zh-CN/TAILSCALE.md)
 - [后台与开机启动](docs/zh-CN/BACKGROUND_SERVICE.md)
@@ -110,13 +122,14 @@ npm run http:start
 
 1. Agent 不知道可用路由时，先调用 `context_routes`。
 2. 任务开始前调用 `context_bootstrap`，保存返回的 `workspaceRevision`。
-3. Agent 执行任务。
-4. 完成、暂停或阻塞时，携带原 revision、事实摘要、证据和下一步调用 `context_closeout`。
-5. 服务校验写入路径和并发版本，创建 Git commit，并返回新 revision 与 commit URL。
-6. 未验证信息可以进入 Candidate（候选更新），再通过 `context_review_candidate` 标记为 `accepted`、`rejected` 或 `superseded`。
-7. **`accepted` 不等于正式状态已更新。** 它只表示候选内容已经通过审核；正式状态仍需重新 `context_bootstrap`，再通过有证据的 `context_closeout` 写入。
+3. Agent 判断当前上下文是否足够完成任务；如果必需的外部资料缺失或不可访问，应向用户请求，而不是猜测内容。
+4. Agent 执行任务。
+5. 完成、暂停或阻塞时，携带原 revision、事实摘要、证据和下一步调用 `context_closeout`。
+6. 服务校验写入路径和并发版本，创建 Git commit，并返回新 revision 与 commit URL。
+7. 未验证信息可以进入 Candidate（候选更新），再通过 `context_review_candidate` 标记为 `accepted`、`rejected` 或 `superseded`。
+8. **`accepted` 不等于正式状态已更新。** 它只表示候选内容已经通过审核；正式状态仍需重新 `context_bootstrap`，再通过有证据的 `context_closeout` 写入。
 
-不要上传完整聊天记录；工作区只保存简洁、可验证的项目状态。
+不要把完整聊天记录或原始资料上传到 Hub；工作区只保存简洁、可验证的项目状态和轻量级资源元数据。
 
 ## 验证
 
