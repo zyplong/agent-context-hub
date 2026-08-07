@@ -3,6 +3,7 @@ common:
     - profile/RESPONSE_PREFERENCES.md
     - rules/EVIDENCE_POLICY.md
     - rules/STATE_UPDATE_POLICY.md
+    - resources/RESOURCE_REGISTRY.yaml
 
 routes:
   sample_project_code:
