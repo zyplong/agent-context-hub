@@ -275,10 +275,38 @@ async function checkMcpEndpoint(
   const endpoint = `${localHttpBaseUrl(host, port)}/mcp`;
   try {
     const response = await fetcher(endpoint, { signal: AbortSignal.timeout(3_000) });
+    if (response.ok) {
+      return {
+        name: "MCP endpoint",
+        status: "pass",
+        detail: `${endpoint} returned ${response.status}`,
+      };
+    }
+    if (response.status === 401 || response.status === 403 || response.status === 405) {
+      return {
+        name: "MCP endpoint",
+        status: "warning",
+        detail: `${endpoint} is reachable but returned ${response.status}; authentication or the MCP request method may be required`,
+      };
+    }
+    if (response.status === 404) {
+      return {
+        name: "MCP endpoint",
+        status: "fail",
+        detail: `${endpoint} returned 404; the MCP route was not found`,
+      };
+    }
+    if (response.status >= 500) {
+      return {
+        name: "MCP endpoint",
+        status: "fail",
+        detail: `${endpoint} returned ${response.status}; the server reported an error`,
+      };
+    }
     return {
       name: "MCP endpoint",
-      status: "pass",
-      detail: `${endpoint} responded ${response.status} (authentication may be required)`,
+      status: "warning",
+      detail: `${endpoint} returned unexpected status ${response.status}; run a real MCP initialize/tools-list probe before client registration`,
     };
   } catch {
     return {

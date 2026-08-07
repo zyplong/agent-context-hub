@@ -25,6 +25,19 @@ It keeps human-readable Markdown and YAML in a **private GitHub workspace reposi
 | `context_closeout` | Write an evidence-backed closeout to approved files. |
 | `context_review_candidate` | Accept, reject, or supersede one pending candidate without auto-promoting it to formal state. |
 
+## Client support status
+
+The server is **protocol-compatible** with Streamable HTTP MCP clients. Protocol compatibility does not automatically mean that every client has completed live integration testing.
+
+| Client | Status |
+| --- | --- |
+| OpenClaw | Configuration documented; live validation should still be recorded per release. |
+| Codex | Protocol compatible; live integration validation pending unless documented in the validation report. |
+| Hermes | Protocol compatible; live integration validation pending unless documented in the validation report. |
+| Claude Code | Protocol compatible; live integration validation pending unless documented in the validation report. |
+
+Use the [real multi-device validation guide](docs/REAL_MULTI_DEVICE_VALIDATION.md) before describing a client or device path as live validated.
+
 ## Quick start
 
 ```bash
@@ -100,6 +113,8 @@ npm run http:start
 3. The agent performs the task.
 4. On completion, pause, or block, it calls `context_closeout` with that revision, a factual summary, evidence, and next actions.
 5. The server checks the allowlist and concurrency, writes a Git commit, then returns the revision and commit URL.
+6. Unverified observations can be stored as candidates. `context_review_candidate` may mark them `accepted`, `rejected`, or `superseded`.
+7. **Accepted does not mean formal state was updated.** An accepted candidate only becomes eligible for a later evidence-backed formal update through a fresh bootstrap and closeout.
 
 Agents should not upload full conversations. Only concise, evidence-backed project state belongs in the workspace.
 
