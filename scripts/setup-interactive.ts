@@ -24,10 +24,15 @@ if (dryRun) {
   process.exit(report.items.some((item) => item.status === "fail") ? 1 : 0);
 }
 
-if (report.items.some((item) => item.status !== "pass")) {
-  console.log("\nThe wizard stopped because required checks are incomplete. No changes were made.");
+if (report.items.some((item) => item.status === "fail")) {
+  console.log("\nThe wizard stopped because one or more required checks failed. Warnings do not block setup. No changes were made.");
   printNextSteps();
   process.exit(1);
+}
+
+const warnings = report.items.filter((item) => item.status === "warning" || item.status === "not_checked");
+if (warnings.length > 0) {
+  console.log("\nSetup can continue with warnings. Review the items above before granting write access or registering clients.");
 }
 
 if (!input.isTTY || !output.isTTY) {
@@ -127,5 +132,5 @@ Next steps:
 function printHelp(): void {
   console.log(`Usage: npm run setup:interactive -- [--dry-run] [--project-dir PATH] [--env-file PATH]
 
-The wizard first performs read-only checks. It only creates a device token after explicit interactive confirmation, creates a backup first, and prints the full token once.`);
+The wizard first performs read-only checks. Failures block setup; warnings are shown but do not block the next stage. It only creates a device token after explicit interactive confirmation, creates a backup first, and prints the full token once.`);
 }
