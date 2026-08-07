@@ -15,6 +15,16 @@ It keeps human-readable Markdown and YAML in a **private GitHub workspace reposi
 - Each device has its own token and can be revoked independently.
 - Task closeouts write only allowed project-state files and reject stale concurrent updates.
 
+## Resource boundary
+
+Agent Context Hub manages **shared operational context**, not a general-purpose RAG knowledge base. It may keep lightweight metadata about important external resources so a new agent knows what exists, why it matters, where it lives, and whether the current client can access it.
+
+The bundled workspace template includes `resources/RESOURCE_REGISTRY.yaml` for this purpose. Store references and concise summaries there, not full PDFs, document chunks, embeddings, datasets, credentials, or signed download URLs.
+
+When a required resource is unavailable, the agent should report that the current context is insufficient and ask the user to upload the resource, grant access to its existing location, or use an external retrieval/RAG system that owns it.
+
+See [Resource boundary](docs/RESOURCE_BOUNDARY.md) | [资源边界（中文）](docs/zh-CN/RESOURCE_BOUNDARY.md).
+
 ## MCP tools
 
 | Tool | Purpose |
@@ -56,7 +66,7 @@ For a guided first setup, start with [Quick start](docs/QUICK_START.md) | [快�
 
 ## Create your private workspace
 
-Use [`templates/agent-context-workspace`](templates/agent-context-workspace) as the starter for a new **private** GitHub repository. Replace the sample profile, rules, projects, and route map with your own information.
+Use [`templates/agent-context-workspace`](templates/agent-context-workspace) as the starter for a new **private** GitHub repository. Replace the sample profile, rules, projects, route map, and resource registry with your own information.
 
 Never publish that workspace. Do not put tokens, private keys, passwords, personal documents, or chat transcripts in it.
 
@@ -67,6 +77,7 @@ common:
   always_read:
     - profile/RESPONSE_PREFERENCES.md
     - rules/EVIDENCE_POLICY.md
+    - resources/RESOURCE_REGISTRY.yaml
 
 routes:
   sample_project_code:
@@ -90,6 +101,7 @@ For cross-device use, run the HTTP server on one trusted machine or server and c
 - [Client compatibility](docs/CLIENTS.md) | [客户端兼容性（中文）](docs/zh-CN/CLIENTS.md)
 - [Workspace setup](docs/WORKSPACE_SETUP.md) | [Workspace 初始化（中文）](docs/zh-CN/WORKSPACE_SETUP.md)
 - [Agent prompts](docs/AGENT_PROMPTS.md) | [Agent 提示词（中文）](docs/zh-CN/AGENT_PROMPTS.md)
+- [Resource boundary](docs/RESOURCE_BOUNDARY.md) | [资源边界（中文）](docs/zh-CN/RESOURCE_BOUNDARY.md)
 - [Phase-by-phase Prompt Pack](prompts/README.md) | [分阶段提示词包（中文）](prompts/zh-CN/README.md)
 - [Tailscale guide](docs/TAILSCALE.md) | [Tailscale 教程（中文）](docs/zh-CN/TAILSCALE.md)
 - [Background service](docs/BACKGROUND_SERVICE.md) | [后台与开机启动（中文）](docs/zh-CN/BACKGROUND_SERVICE.md)
@@ -110,13 +122,14 @@ npm run http:start
 
 1. The agent calls `context_routes` if it does not know the available routes.
 2. The agent calls `context_bootstrap` before work and saves `workspaceRevision`.
-3. The agent performs the task.
-4. On completion, pause, or block, it calls `context_closeout` with that revision, a factual summary, evidence, and next actions.
-5. The server checks the allowlist and concurrency, writes a Git commit, then returns the revision and commit URL.
-6. Unverified observations can be stored as candidates. `context_review_candidate` may mark them `accepted`, `rejected`, or `superseded`.
-7. **Accepted does not mean formal state was updated.** An accepted candidate only becomes eligible for a later evidence-backed formal update through a fresh bootstrap and closeout.
+3. The agent checks whether the returned context is sufficient for the task. If a required external resource is missing or inaccessible, it asks for that resource instead of inventing content.
+4. The agent performs the task.
+5. On completion, pause, or block, it calls `context_closeout` with that revision, a factual summary, evidence, and next actions.
+6. The server checks the allowlist and concurrency, writes a Git commit, then returns the revision and commit URL.
+7. Unverified observations can be stored as candidates. `context_review_candidate` may mark them `accepted`, `rejected`, or `superseded`.
+8. **Accepted does not mean formal state was updated.** An accepted candidate only becomes eligible for a later evidence-backed formal update through a fresh bootstrap and closeout.
 
-Agents should not upload full conversations. Only concise, evidence-backed project state belongs in the workspace.
+Agents should not upload full conversations or source documents into the Hub. Only concise, evidence-backed project state and lightweight resource metadata belong in the workspace.
 
 ## Verify
 
