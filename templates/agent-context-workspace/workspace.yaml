@@ -1,4 +1,6 @@
 schema_version: 1
-name: my-agent-context-vault
-visibility: private
-purpose: Versioned shared context for trusted MCP-connected agents.
+workspace:
+  name: my-agent-context-vault
+  visibility: private
+  source_of_truth: github
+  purpose: shared_agent_context
