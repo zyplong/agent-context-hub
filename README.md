@@ -15,6 +15,23 @@ It keeps human-readable Markdown and YAML in a **private GitHub workspace reposi
 - Each device has its own token and can be revoked independently.
 - Task closeouts write only allowed project-state files and reject stale concurrent updates.
 
+## First real setup (recommended)
+
+If this is your first **real installation and use** of Agent Context Hub, do not treat `templates/agent-context-workspace` as your real Workspace and do not put personal data in the public repository. That directory is only a public starter template / local smoke-test dataset.
+
+If you are using Codex, Claude Code, Hermes, OpenClaw, or another execution-capable Agent, the simplest entry point is to give it this repository and say:
+
+```text
+Help me install and use this project for the first time:
+https://github.com/zyplong/agent-context-hub
+```
+
+The Agent should interpret this as a **real first-time setup**, read [`prompts/00-master-setup-wizard.md`](prompts/00-master-setup-wizard.md), and then proceed phase by phase: environment check → private Workspace → profile prefill → onboarding → Hub → private networking → Device Token → client configuration → MCP registration → first read-only test → cross-Agent synchronization test.
+
+If a local checkout of this repository already exists, the Agent should verify and reuse it instead of cloning another copy. Real personal data belongs only in your own **private Workspace repository**.
+
+For manual setup, continue with [Quick start](docs/QUICK_START.md).
+
 ## Resource boundary
 
 Agent Context Hub manages **shared operational context**, not a general-purpose RAG knowledge base. It may keep lightweight metadata about important external resources so a new agent knows what exists, why it matters, where it lives, and whether the current client can access it.
@@ -48,7 +65,9 @@ The server is **protocol-compatible** with Streamable HTTP MCP clients. Protocol
 
 Use the [real multi-device validation guide](docs/REAL_MULTI_DEVICE_VALIDATION.md) before describing a client or device path as live validated.
 
-## Quick start
+## Local demo / developer smoke test
+
+The following path only verifies the code, dependencies, and local stdio MCP reads. **It is not the real first-time setup flow, and you should not put personal data into the example Workspace.**
 
 ```bash
 git clone https://github.com/YOUR_ACCOUNT/agent-context-hub.git
@@ -60,9 +79,9 @@ export PERSONAL_CONTEXT_WORKSPACE="$PWD/templates/agent-context-workspace"
 npm run dev
 ```
 
-The stdio server is ready to add to an MCP client. It does not print normal console output after startup.
+This connects the stdio MCP server to the public example Workspace for demo / smoke testing. Passing this test does not mean that a private Workspace, remote Hub, cross-device path, or cross-Agent synchronization has been deployed.
 
-For a guided first setup, start with [Quick start](docs/QUICK_START.md) | [快速开始（中文）](docs/zh-CN/QUICK_START.md).
+For real use, return to “First real setup” above or read [Quick start](docs/QUICK_START.md) | [快速开始（中文）](docs/zh-CN/QUICK_START.md).
 
 ## Create your private workspace
 
