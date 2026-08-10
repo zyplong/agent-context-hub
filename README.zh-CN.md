@@ -15,6 +15,23 @@ Agent Context Hub 是一个可复用的 MCP 服务，用于让多个 AI Agent �
 - 每台设备使用独立 Token，可以单独撤销权限。
 - 任务结束同步只能更新白名单中的项目状态文件，并会拒绝过期的并发写入。
 
+## 第一次正式使用（推荐）
+
+如果你是第一次**正式安装和使用** Agent Context Hub，不要先把 `templates/agent-context-workspace` 当成自己的真实 Workspace，也不要把真实个人信息写进公开仓库。该目录只是公开的示例模板 / 本地冒烟测试数据。
+
+如果你正在使用 Codex、Claude Code、Hermes、OpenClaw 或其他可执行 Agent，最简单的入口就是把本仓库地址交给它并说：
+
+```text
+帮我第一次安装并使用这个项目：
+https://github.com/zyplong/agent-context-hub
+```
+
+Agent 应把这理解为**正式首次安装**，先读取 [`prompts/zh-CN/00-master-setup-wizard.md`](prompts/zh-CN/00-master-setup-wizard.md)，再按阶段执行：环境检查 → 私有 Workspace → Profile 预填 → Onboarding → Hub → 私有网络 → Device Token → 客户端配置 → MCP 注册 → 首次只读测试 → 跨 Agent 同步测试。
+
+如果本机已经有本仓库的本地 checkout，Agent 应先验证并复用它，不要重复 clone。任何真实个人资料都只能进入你自己的**私有 Workspace 仓库**。
+
+人工安装请从[快速开始](docs/zh-CN/QUICK_START.md)继续。
+
 ## 资源边界
 
 Agent Context Hub 管理的是**跨 Agent 共享的执行上下文**，不是通用 RAG 知识库。它可以保存轻量级的外部资源元数据，让切换后的 Agent 知道：有哪些重要资料、为什么需要、资料在哪里、当前客户端能否访问。
@@ -48,7 +65,9 @@ Agent Context Hub 管理的是**跨 Agent 共享的执行上下文**，不是通
 
 在 README 或 Release 中写“已真实验证”前，请先按[真实多设备验收](docs/zh-CN/REAL_MULTI_DEVICE_VALIDATION.md)执行并保存证据。
 
-## 快速开始
+## 本地 Demo / 开发冒烟测试
+
+下面这条路径只用于验证代码、依赖和本地 stdio MCP 读取是否正常。**它不是正式首次安装流程，也不要在示例 Workspace 中填写真实个人信息。**
 
 ```bash
 git clone https://github.com/YOUR_ACCOUNT/agent-context-hub.git
@@ -60,9 +79,9 @@ export PERSONAL_CONTEXT_WORKSPACE="$PWD/templates/agent-context-workspace"
 npm run dev
 ```
 
-此时 stdio MCP 服务已经可以被 MCP 客户端启动。它启动后不会持续打印普通日志。
+此时 stdio MCP 服务可以连接公开示例 Workspace，用于 Demo / Smoke Test（演示 / 冒烟测试）。完成该测试不代表私人 Workspace、远程 Hub、跨设备或跨 Agent 同步已经部署完成。
 
-需要完整引导时，先阅读[快速开始](docs/zh-CN/QUICK_START.md)。
+正式使用请回到上面的“第一次正式使用”，或阅读[快速开始](docs/zh-CN/QUICK_START.md)。
 
 ## 创建私有上下文工作区
 
